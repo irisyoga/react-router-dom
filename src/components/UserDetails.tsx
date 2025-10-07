@@ -1,19 +1,24 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { IUser } from "./UserList";
 import axios from "axios";
+import { ThemeContext } from "../App";
 
 const UserDetails = () => {
   // Получаем информацию о параметре id из адресной строки
-  const { id } = useParams<{ id: string }>();
+  const { userId } = useParams<{ userId: string }>();
 
   const [user, setUser] = useState<IUser | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>("");
 
+   // 3. Получение значение из контекста
+      const { theme } = useContext(ThemeContext);
+      const isDark = theme === "dark";
+
   useEffect(() => {
     axios
-      .get<IUser>(`https://jsonplaceholder.typicode.com/users/${id}`)
+      .get<IUser>(`https://jsonplaceholder.typicode.com/users/${userId}`)
       .then((res) => res.data)
       .then((data) => {
         setUser(data);
@@ -24,7 +29,7 @@ const UserDetails = () => {
         setError(error.message);
         setLoading(false);
       });
-  }, [id]);
+  }, [userId]);
 
   if (!user) {
     return <div className="container mt-4">Пользователь не найден</div>;
@@ -33,7 +38,9 @@ const UserDetails = () => {
   return (
     <div className="container mt-4">
       <h2>Профиль пользователя</h2>
-      <div className="card mt-3 shadow-sm">
+      <div className={`card h-100 shadow-sm ${
+          isDark ? "bg-dark text-light" : "bg-light text-dark"
+        }`}>
         <div className="card-body">
           <h4 className="card-title">{user.name}</h4>
           <h6 className="card-subtitle mb-2 text-muted">@{user.username}</h6>
